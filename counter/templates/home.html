@@ -1,0 +1,303 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Nutrition Tracker</title>
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        background-color: #f9fcee;
+        margin: 0;
+        padding: 20px;
+        color: #333;
+      }
+      .header {
+        text-align: center;
+        margin-bottom: 40px;
+      }
+      .logo {
+        font-weight: bold;
+        font-size: 2.2em;
+        color: #4a7c59;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 10px;
+      }
+      .logo img {
+        width: 40px;
+        height: 40px;
+      }
+      .search-container {
+        max-width: 500px;
+        margin: 0 auto 40px;
+        display: flex;
+        gap: 10px;
+      }
+      input[type="text"] {
+        flex-grow: 1;
+        padding: 12px 15px;
+        font-size: 1em;
+        border: 1px solid #ccc;
+        border-radius: 25px;
+      }
+      button {
+        background-color: #59b547;
+        color: white;
+        border: none;
+        padding: 12px 20px;
+        border-radius: 25px;
+        cursor: pointer;
+        font-weight: bold;
+        transition: background-color 0.3s ease;
+      }
+      button:hover {
+        background-color: #4a993f;
+      }
+      .result-header {
+        text-align: center;
+        font-size: 1.3em;
+        margin-bottom: 15px;
+      }
+      .result-header strong {
+        color: #4a7c59;
+        font-weight: 700;
+      }
+      .warning {
+        max-width: 700px;
+        margin: 0 auto 40px;
+        padding: 15px 20px;
+        background-color: #f9d5d3;
+        border-radius: 5px;
+        color: #a94442;
+        font-weight: 600;
+        border: 1px solid #e0a3a3;
+        text-align: center;
+      }
+      .main-content {
+        max-width: 900px;
+        margin: 0 auto;
+        display: flex;
+        gap: 40px;
+      }
+      .nutrition-table-container {
+        flex: 0 0 60%;
+        background-color: white;
+        padding: 20px;
+        border-radius: 6px;
+        box-shadow: 0 1px 5px rgb(0 0 0 / 0.1);
+      }
+      .nutrition-table-container h3 {
+        margin-top: 0;
+        font-size: 1.4em;
+        border-bottom: 2px solid black;
+        padding-bottom: 6px;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 15px;
+      }
+      th,
+      td {
+        padding: 8px 10px;
+        border: 1px solid #ddd;
+      }
+      th {
+        background-color: black;
+        color: white;
+        text-align: left;
+      }
+      .small-note {
+        font-size: 0.85em;
+        background-color: black;
+        color: white;
+        padding: 4px 8px;
+      }
+      .calories-main {
+        font-size: 1em;
+        font-weight: 600;
+      }
+      .exercise-container {
+        flex: 0 0 40%;
+        background-color: white;
+        padding: 20px;
+        border-radius: 6px;
+        box-shadow: 0 1px 5px rgb(0 0 0 / 0.1);
+      }
+      .exercise-container h3 {
+        margin-top: 0;
+        font-size: 1.4em;
+        border-bottom: 2px solid black;
+        padding-bottom: 6px;
+      }
+      .exercise-row {
+        display: flex;
+        align-items: center;
+        margin: 12px 0;
+        gap: 12px;
+      }
+      .icon {
+        flex-shrink: 0;
+        width: 36px;
+        height: 36px;
+      }
+      .exercise-text {
+        font-size: 1em;
+      }
+      .exercise-text span {
+        font-weight: 600;
+        color: #4a7c59;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="header">
+      <div class="logo">
+        <img
+          src="https://cdn-icons-png.flaticon.com/512/1046/1046784.png"
+          alt="Foodie Logo"
+        />
+        Foodie
+      </div>
+    </div>
+
+    <form class="search-container" method="POST" action="">
+      {% csrf_token %}
+      <input
+        type="text"
+        name="query"
+        placeholder="search for calories in your food..."
+        required
+      />
+      <button type="submit">Find Calories</button>
+    </form>
+
+    {% if api %} {% if api == "oops! There was an error" %}
+    <div class="warning">
+      Oops! There was an error fetching the data. Please try again.
+    </div>
+    {% else %}
+    <div class="result-header">
+      {{ query }} Has a total of <strong>{{ api.0.calories }}</strong> Calories
+      😯
+    </div>
+
+    {% if api.0.sodium_mg|default:0 > 140 %}
+    <div class="warning">
+      This food contains a high amount of sodium. High Sodium causes severe
+      dehydration and water retention.
+    </div>
+    {% endif %}
+
+    <div class="main-content">
+      <div class="nutrition-table-container">
+        <h3>Nutritional Values</h3>
+        <div class="small-note">Serving Size per 100/Grams</div>
+        <table>
+          <tbody>
+            <tr>
+              <td class="calories-main">calories:</td>
+              <td>{{ api.0.calories }}</td>
+            </tr>
+            <tr>
+              <td>serving_size_g:</td>
+              <td>{{ api.0.serving_size_g }}</td>
+            </tr>
+            <tr>
+              <td>fat_total_g:</td>
+              <td>{{ api.0.fat_total_g }}</td>
+            </tr>
+            <tr>
+              <td>fat_saturated_g:</td>
+              <td>{{ api.0.fat_saturated_g }}</td>
+            </tr>
+            <tr>
+              <td>protein_g:</td>
+              <td>{{ api.0.protein_g }}</td>
+            </tr>
+            <tr>
+              <td>sodium_mg:</td>
+              <td>{{ api.0.sodium_mg }}</td>
+            </tr>
+            <tr>
+              <td>potassium_mg:</td>
+              <td>{{ api.0.potassium_mg }}</td>
+            </tr>
+            <tr>
+              <td>cholesterol_mg:</td>
+              <td>{{ api.0.cholesterol_mg }}</td>
+            </tr>
+            <tr>
+              <td>carbohydrates_total_g:</td>
+              <td>{{ api.0.carbohydrates_total_g }}</td>
+            </tr>
+            <tr>
+              <td>fiber_g:</td>
+              <td>{{ api.0.fiber_g }}</td>
+            </tr>
+            <tr>
+              <td>sugar_g:</td>
+              <td>{{ api.0.sugar_g }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="exercise-container">
+        <h3>To Burn 100 Calories You Will Have To</h3>
+        <div class="exercise-row">
+          <img
+            src="https://cdn-icons-png.flaticon.com/512/94/94608.png"
+            alt="Jog"
+            class="icon"
+          />
+          <div class="exercise-text">
+            Jog<br />
+            you will have to jog for <span>10 Minutes</span>
+          </div>
+        </div>
+        <div class="exercise-row">
+          <img
+            src="https://cdn-icons-png.flaticon.com/512/3508/3508610.png"
+            alt="Yoga"
+            class="icon"
+          />
+          <div class="exercise-text">
+            Do Power Yoga<br />
+            you will have to Power Yoga for <span>10 Minutes</span>
+          </div>
+        </div>
+        <div class="exercise-row">
+          <img
+            src="https://cdn-icons-png.flaticon.com/512/456/456283.png"
+            alt="Gym"
+            class="icon"
+          />
+          <div class="exercise-text">
+            Get a Gym Workout<br />
+            you will have to lift weight for <span>18 Minutes</span>
+          </div>
+        </div>
+        <div class="exercise-row">
+          <img
+            src="https://cdn-icons-png.flaticon.com/512/1840/1840334.png"
+            alt="Walk"
+            class="icon"
+          />
+          <div class="exercise-text">
+            Go for a Brisk Walk<br />
+            you will have to brisk walk for <span>25 Minutes</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    {% endif %} {% else %}
+    <p style="text-align: center">
+      Please enter a food item to see nutritional values.
+    </p>
+    {% endif %}
+  </body>
+</html>
